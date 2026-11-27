@@ -19,19 +19,27 @@ estilos = [
     ".header-title { text-align: center; color: #4A2574; font-weight: 900; font-size: 2rem; margin: 0; }",
     ".header-subtitle { text-align: center; color: #7B3FA0; font-weight: 600; font-size: 1rem; margin-top: 0.25rem; }",
     ".pedido-banner { background: linear-gradient(135deg, #4A2574 0%, #7B3FA0 100%); color: #FFFFFF; padding: 1.35rem 1.75rem; border-radius: 16px; border: 2px solid #F5C4AF; box-shadow: 0 8px 25px rgba(74, 37, 116, 0.28); margin-bottom: 1.3rem; }",
+    ".pedido-banner-verde { background: linear-gradient(135deg, #156333 0%, #229954 100%); color: #FFFFFF; padding: 1.35rem 1.75rem; border-radius: 16px; border: 2px solid #A9DFBF; box-shadow: 0 8px 25px rgba(21, 99, 51, 0.28); margin-bottom: 1.3rem; }",
     ".pedido-card { background: #FFFFFF; border-radius: 14px; padding: 1rem 1.25rem; border-left: 6px solid #7B3FA0; border-top: 1px solid #E5DCF2; border-right: 1px solid #E5DCF2; border-bottom: 1px solid #E5DCF2; box-shadow: 0 4px 14px rgba(74, 37, 116, 0.06); margin-bottom: 0.9rem; }",
+    ".pedido-card-verde { background: #EAFAF1; border-radius: 14px; padding: 1rem 1.25rem; border-left: 6px solid #1E8449; border-top: 1px solid #ABEBC6; border-right: 1px solid #ABEBC6; border-bottom: 1px solid #ABEBC6; box-shadow: 0 4px 14px rgba(30, 132, 73, 0.12); margin-bottom: 0.9rem; }",
     ".pedido-label { font-size: 0.8rem; font-weight: 800; color: #7B3FA0; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.25rem; }",
-    ".pedido-value { font-size: 1.08rem; font-weight: 700; color: #4A2574; word-wrap: break-word; }",
+    ".pedido-label-verde { font-size: 0.8rem; font-weight: 800; color: #196F3D; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.25rem; }",
+    ".pedido-value { font-size: 1.08rem; font-weight: 700; color: #4A2574; word-wrap: break-word; min-height: 1.5rem; }",
+    ".pedido-value-verde { font-size: 1.15rem; font-weight: 800; color: #145A32; word-wrap: break-word; min-height: 1.5rem; }",
     "</style>",
 ]
 st.markdown("".join(estilos), unsafe_allow_html=True)
 
 
-def tarjeta_html(etiqueta, valor):
+def tarjeta_html(etiqueta, valor, es_verde=False):
+    clase_card = "pedido-card-verde" if es_verde else "pedido-card"
+    clase_label = "pedido-label-verde" if es_verde else "pedido-label"
+    clase_valor = "pedido-value-verde" if es_verde else "pedido-value"
+    contenido = valor if valor != "" else "&nbsp;"
     return (
-        f'<div class="pedido-card">'
-        f'<div class="pedido-label">{etiqueta}</div>'
-        f'<div class="pedido-value">{valor}</div>'
+        f'<div class="{clase_card}">'
+        f'<div class="{clase_label}">{etiqueta}</div>'
+        f'<div class="{clase_valor}">{contenido}</div>'
         f'</div>'
     )
 
@@ -142,18 +150,23 @@ elif st.session_state["vista"] == "resultado":
                 return val if val and val.lower() != "nan" else "Sin registro"
 
             estado = obtener("estado_cliente")
+            es_instalado = estado.strip().lower() == "instalado"
+
             f_venta = obtener("fecha_precliente")
             f_inst = obtener("fecha_activacion")
-            tipif = obtener("tipificacion_reportada")
-            subtipif = obtener("subtipificacion_reportada")
-            obs = obtener("observacion")
+            tipif = "" if es_instalado else obtener("tipificacion_reportada")
+            subtipif = "" if es_instalado else obtener("subtipificacion_reportada")
+            obs = "" if es_instalado else obtener("observacion")
             depto = obtener("departamento")
             prov = obtener("provincia")
             dist = obtener("distrito")
 
+            clase_banner = "pedido-banner-verde" if es_instalado else "pedido-banner"
+            color_sub = "#D4EFDF" if es_instalado else "#F5C4AF"
+
             banner = [
-                '<div class="pedido-banner">',
-                f'<div style="font-size: 0.85rem; color: #F5C4AF; font-weight: 800; text-transform: uppercase;">Codigo de Cliente: {codigo_limpio}</div>',
+                f'<div class="{clase_banner}">',
+                f'<div style="font-size: 0.85rem; color: {color_sub}; font-weight: 800; text-transform: uppercase;">Codigo de Cliente: {codigo_limpio}</div>',
                 f'<div style="font-size: 1.7rem; font-weight: 900; margin-top: 0.25rem;">Estado de pedido: {estado}</div>',
                 '</div>',
             ]
@@ -161,7 +174,7 @@ elif st.session_state["vista"] == "resultado":
 
             c1, c2 = st.columns(2)
             c1.markdown(
-                tarjeta_html("1. Estado de pedido", estado)
+                tarjeta_html("1. Estado de pedido", estado, es_verde=es_instalado)
                 + tarjeta_html("2. Fecha y hora de venta", f_venta)
                 + tarjeta_html("3. Fecha y hora de instalacion", f_inst)
                 + tarjeta_html("4. Tipificacion tecnica", tipif),
